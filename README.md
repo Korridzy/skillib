@@ -1,6 +1,6 @@
 # skillib
 
-Portable skills for coding agents, starting with a project-aware `/issue` workflow.
+Portable skills for coding agents that draft issues and assess implementation work.
 
 ## Issue drafting
 
@@ -16,6 +16,7 @@ GitHub. No GitHub account, CLI, or MCP server is needed for drafting.
 | --- | --- |
 | [`issue`](skills/issue/) | The read-only `/issue` drafting workflow, with its own bundled templates |
 | [`github-issues`](skills/github-issues/) | The corresponding issue-management skill and all ten reference files |
+| [`omo-assess`](skills/omo-assess/) | A read-only recommendation of which OmO implementation workflow to use |
 
 Install `issue` for drafting. The separate `github-issues` skill also describes
 remote writes; use it when you explicitly want to manage issues. Its operations
@@ -24,7 +25,7 @@ vary by agent; discover the equivalent tools or use the documented CLI/API path.
 
 ## Install
 
-Both skills follow the [Agent Skills specification](https://agentskills.io/specification).
+These skills follow the [Agent Skills specification](https://agentskills.io/specification).
 The [skills CLI](https://github.com/vercel-labs/skills) installs them into supported
 agents' discovery directories.
 
@@ -52,17 +53,20 @@ Create the agent's project configuration directory and rerun, or use the manual
 installation below. Eve and PromptScript support project installation only;
 including them in a global `--agent '*'` installation reports those two failures.
 
-List the available skills, or install the corresponding management skill:
+List the available skills or install the management or assessment skill.
 
 ```sh
 npx skills add Korridzy/skillib --list
 npx skills add Korridzy/skillib --skill github-issues --global
+npx skills add Korridzy/skillib --skill omo-assess --global
 ```
 
 Installing a skill does not give every agent the same slash-command interface.
 Use the invocation supported by your agent, or the standalone prompt below.
 
 ## Use
+
+### Draft an issue
 
 Start the agent in the project the proposed issue concerns. For Claude Code:
 
@@ -85,20 +89,40 @@ Use the issue skill to draft an issue for adding CSV export to the reports page.
 With no task description, the workflow asks what you want to describe rather than
 guessing from earlier conversation.
 
-### Keep the literal /issue command
+### Assess an issue or task
 
-[`commands/issue.md`](commands/issue.md) is a self-contained Markdown command
-using `$ARGUMENTS`. [`commands/issue.toml`](commands/issue.toml) contains the same
-prompt with Gemini CLI's `{{args}}` substitution.
+Start in the project checkout you want to assess. `omo-assess` uses that directory
+to resolve issue references and inspect the code before recommending `ulw`,
+`ulw-loop`, or `ulw-plan` followed by `ulw-execute`. It does not start the
+recommended workflow or change the issue.
 
-Copy the appropriate file to your agent's command directory:
+In OmO/Senpi, use the native skill or install the standalone command below.
 
-| Agent | Global destination | Project destination |
+```text
+/skill:omo-assess #123
+/omo_assess Diagnose intermittent duplicate jobs
+```
+
+An issue number is optional. Use an issue URL, title, search phrase, or task
+description, or omit the argument when the issue is already clear in the
+conversation. Looking up a ticket requires read access to its issue tracker.
+You can supply the task description directly if the tracker is unavailable.
+
+### Keep the exact slash commands
+
+Use the self-contained Markdown commands for [`/issue`](commands/issue.md) and
+[`/omo_assess`](commands/omo_assess.md), or the corresponding Gemini CLI files
+[`issue.toml`](commands/issue.toml) and [`omo_assess.toml`](commands/omo_assess.toml).
+You do not need the native skill to use its standalone command.
+
+Copy the appropriate file to your agent's command directory without renaming it.
+
+| Agent | Global directory | Project directory |
 | --- | --- | --- |
-| Claude Code | `~/.claude/commands/issue.md` | `.claude/commands/issue.md` |
-| OpenCode | `~/.config/opencode/commands/issue.md` | `.opencode/commands/issue.md` |
-| Gemini CLI | `~/.gemini/commands/issue.toml` | `.gemini/commands/issue.toml` |
-| OmO/Senpi | `~/.omo/agent/prompts/issue.md` | Use the global prompt or the agent's configured prompt directory |
+| Claude Code | `~/.claude/commands/` | `.claude/commands/` |
+| OpenCode | `~/.config/opencode/commands/` | `.opencode/commands/` |
+| Gemini CLI | `~/.gemini/commands/` | `.gemini/commands/` |
+| OmO/Senpi | `~/.omo/agent/prompts/` | Use the global prompt or the agent's configured prompt directory |
 
 Claude Code already exposes `/issue` when the `issue` skill is installed; choose
 the skill or the command file, rather than installing both under the same name.
@@ -111,18 +135,17 @@ Codex uses [skill mentions](https://developers.openai.com/codex/skills/) instead
 
 ## Any other coding agent
 
-No proprietary tool names or runtime are required by the drafting skill. If your
-agent supports Agent Skills but is not listed by the installer, copy the entire
-`skills/issue/` directory into its documented skill directory, including the
-templates and license.
+No proprietary tool names or runtime are required to draft an issue or recommend
+an OmO workflow. If your agent supports Agent Skills but is not listed by the
+installer, copy the entire `skills/issue/` or `skills/omo-assess/` directory into
+its documented skill directory, including bundled files.
 
 If your agent has no native skill or custom-command support, open
-[`commands/issue.md`](commands/issue.md), replace `$ARGUMENTS` with your task, and
-paste the Markdown body after the frontmatter into the agent's chat. Alternatively,
-give it [`skills/issue/SKILL.md`](skills/issue/SKILL.md) and the task description.
+[`commands/issue.md`](commands/issue.md) or
+[`commands/omo_assess.md`](commands/omo_assess.md), replace `$ARGUMENTS` with your
+input, and paste the Markdown body after the frontmatter into the agent's chat.
 The agent needs access to the target project's files, or you must supply that
-context yourself. This makes the workflow usable as instructions even when native
-skill discovery or `/issue` is unavailable.
+context yourself.
 
 ## Source and license
 
@@ -130,10 +153,14 @@ The drafting workflow is adapted from Korridzy's global `/issue` prompt. Its
 machine-specific skill path has been replaced with bundled templates in the
 standard skill and an optional named skill in the standalone commands.
 
+The assessment workflow is adapted from Korridzy's global `omo-assess` skill and
+`/omo_assess` shortcut. The standalone commands embed the same rules as the
+native skill so they work without a local skill path.
+
 The `github-issues` skill and references were imported from the locally installed
 skill originating in
 [`github/awesome-copilot`](https://github.com/github/awesome-copilot/tree/main/skills/github-issues).
 The drafting skill's fallback templates come from that skill.
 
-MIT licensed. The repository [license](LICENSE) and licenses bundled with each
-skill retain GitHub's copyright notice for the imported material.
+MIT licensed. The repository [license](LICENSE) and the licenses bundled with
+the issue skills retain GitHub's copyright notice for the imported material.
