@@ -7,7 +7,7 @@ license: MIT
 # Issue
 
 Draft one proposed GitHub issue for the task below, in the project where this
-command was invoked. Produce a title and body for the user to review and copy.
+command was invoked. Produce a title and body for the user to review.
 This is a read-only drafting request: do not implement the task, modify files,
 or create or update GitHub issues, comments, labels, or other remote resources.
 
@@ -60,20 +60,30 @@ stop. Do not infer a task from earlier conversation.
 - Mention dependencies, risks, rollout or migration needs only when supported
   by the task and project evidence.
 - Resolve routine details from the project. If an unresolved decision
-  materially changes the task, include a short, specific open question in the
+  materially changes the task, include a specific open question in the
   draft and clearly mark any affected assumption; do not silently decide it.
 
 ## Final deliverable
 
-Return one proposed issue, not an implementation or a posted-issue confirmation:
+Return one proposed issue, not an implementation or a posted-issue confirmation.
+Let the task determine the level of detail.
 
-**Title:** A specific, actionable title, preferably under 72 characters.
+By default, present the draft as rendered Markdown with clear headings,
+paragraphs, lists, and checkboxes. Do not wrap the title or body in quotation
+marks, blockquotes, or code fences. Reserve fenced blocks for code, commands,
+and logs within the body. Omit the outer fences shown in example templates.
+
+Only when the user explicitly requests raw Markdown or a copy-paste version,
+put the entire body in one `markdown` code block with the title outside it.
+Use a longer outer fence if the body contains fenced blocks.
+
+**Title:** A specific, actionable title.
 Follow the project's title conventions; do not add an issue-type prefix unless
 the project requires one.
 
 **Body:**
 Use the selected project template's headings and required fields. Where no
-template exists, use a concise structure covering:
+template exists, cover:
 
 - Summary and motivation
 - Current behavior and relevant project context
@@ -86,5 +96,5 @@ Adapt the body to the task: include known reproduction steps and expected versus
 actual behavior for bugs, or the desired user-visible outcome for features.
 Place acceptance criteria and validation within the closest appropriate section
 if a project template fixes the structure. Use the project's required language,
-otherwise the user's language. Keep the body ready to paste into an issue, with
-no empty boilerplate, fabricated evidence, or claims that an issue was created.
+otherwise the user's language. Omit empty boilerplate, fabricated evidence,
+and claims that an issue was created.
